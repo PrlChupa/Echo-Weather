@@ -48,11 +48,9 @@
     <string name="search_city">Поиск города</string>
     <string name="settings">Настройки</string>
     <string name="appearance">Оформление</string>
-    <string name="theme_auto">Авто</string>
     <string name="theme_light">Светлое стекло</string>
     <string name="theme_dark">Тёмное стекло</string>
     <string name="language">Язык</string>
-    <string name="lang_system">Системный</string>
     <string name="sky_animation">Анимация неба</string>
     <string name="sky_animation_desc">Дождь, снег, звёзды и облака</string>
     <string name="background_refresh">Обновление в фоне</string>

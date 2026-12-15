@@ -48,11 +48,9 @@
     <string name="search_city">Search city</string>
     <string name="settings">Settings</string>
     <string name="appearance">Appearance</string>
-    <string name="theme_auto">Auto</string>
     <string name="theme_light">Light glass</string>
     <string name="theme_dark">Dark glass</string>
     <string name="language">Language</string>
-    <string name="lang_system">System</string>
     <string name="sky_animation">Sky animation</string>
     <string name="sky_animation_desc">Rain, snow, stars and clouds</string>
     <string name="background_refresh">Background refresh</string>

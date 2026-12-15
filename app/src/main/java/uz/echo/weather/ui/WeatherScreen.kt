@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import uz.echo.weather.R
 import uz.echo.weather.data.DayForecast
 import uz.echo.weather.data.displayName
@@ -233,6 +235,11 @@ private fun CompactBar(data: WeatherData, listState: LazyListState) {
         Box(
             Modifier
                 .fillMaxWidth()
+                // Nearly opaque under the glass, so scrolled text doesn't show through the title.
+                .background(
+                    if (g.isDark) Color(0xF20B1224) else Color(0xF2EEF4FB),
+                    RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+                )
                 .glass(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
                 .statusBarsPadding()
                 .padding(vertical = 14.dp)
