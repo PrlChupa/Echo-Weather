@@ -47,7 +47,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Called on start and whenever the app returns to the foreground. */
+    /**
+     * When the app comes back to the foreground: retry at once if the location was missing
+     * (the user may just have turned it on or granted access), otherwise refresh only stale data.
+     */
+    fun onResume() {
+        val s = _state.value
+        if (s.settings.cityId == null && s.notice != LocationNotice.NONE && s.notice != LocationNotice.OUTSIDE_REGION) refresh()
+        else refreshIfStale()
+    }
+
+    /** Called on start: refresh only when the data is old. */
     fun refreshIfStale() {
         val data = _state.value.data
         if (data == null || System.currentTimeMillis() - data.fetchedAt > STALE_MS) refresh()

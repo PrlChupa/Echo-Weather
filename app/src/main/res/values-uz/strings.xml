@@ -69,6 +69,8 @@
     <string name="h_ago">%1$d soat oldin</string>
     <string name="d_ago">%1$d kun oldin</string>
     <string name="notice_permission">Turgan joyingizdagi ob-havoni koʻrish uchun joylashuvga ruxsat bering.</string>
+    <string name="notice_location_off">Telefoningizda joylashuv oʻchirilgan. Turgan joyingizdagi ob-havoni koʻrish uchun uni yoqing.</string>
+    <string name="turn_on">Yoqish</string>
     <string name="allow">Ruxsat berish</string>
     <string name="notice_outside">Hududingiz uchun prognoz hozircha mavjud emas. Toshkent koʻrsatilmoqda — roʻyxatdan shahar tanlang.</string>
     <string name="notice_unavailable">Joylashuvni aniqlab boʻlmadi. Oxirgi maʼlum joy koʻrsatilmoqda.</string>

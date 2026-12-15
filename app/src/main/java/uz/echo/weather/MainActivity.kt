@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 else vm.refreshIfStale()
             }
             LifecycleResumeEffect(Unit) {
-                if (state.settingsLoaded) vm.refreshIfStale()
+                if (state.settingsLoaded) vm.onResume()
                 onPauseOrDispose { }
             }
 
@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onRefresh = vm::refresh,
                     onSelectCity = { vm.selectCity(it) },
+                    onOpenLocationSettings = { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
                     onRequestPermission = {
                         when {
                             locator.hasPermission() -> vm.refresh()

@@ -10,7 +10,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 
-enum class LocationNotice { NONE, NO_PERMISSION, OUTSIDE_REGION, UNAVAILABLE }
+enum class LocationNotice { NONE, NO_PERMISSION, LOCATION_OFF, OUTSIDE_REGION, UNAVAILABLE }
 
 /**
  * Single source of truth for the forecast. The last response is kept on disk, so the app and the
@@ -49,6 +49,7 @@ class WeatherRepository(context: Context) {
             is LocationResult.Found -> r.place to LocationNotice.NONE
             is LocationResult.OutsideRegion -> r.fallback to LocationNotice.OUTSIDE_REGION
             LocationResult.NoPermission -> lastDevicePlace() to LocationNotice.NO_PERMISSION
+            LocationResult.LocationOff -> lastDevicePlace() to LocationNotice.LOCATION_OFF
             LocationResult.Unavailable -> lastDevicePlace() to LocationNotice.UNAVAILABLE
         }
     }
