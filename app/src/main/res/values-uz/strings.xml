@@ -48,11 +48,9 @@
     <string name="search_city">Shaharni qidirish</string>
     <string name="settings">Sozlamalar</string>
     <string name="appearance">Koʻrinish</string>
-    <string name="theme_auto">Avto</string>
     <string name="theme_light">Yorugʻ shisha</string>
     <string name="theme_dark">Qorongʻi shisha</string>
     <string name="language">Til</string>
-    <string name="lang_system">Tizim</string>
     <string name="sky_animation">Osmon animatsiyasi</string>
     <string name="sky_animation_desc">Yomgʻir, qor, yulduzlar va bulutlar</string>
     <string name="background_refresh">Fonda yangilash</string>

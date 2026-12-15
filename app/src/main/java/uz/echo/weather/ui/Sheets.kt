@@ -151,17 +151,19 @@ fun SettingsSheet(
             Spacer(Modifier.height(16.dp))
             GlassCard(title = stringResource(R.string.language)) {
                 // Language names are shown in their own language, as is customary.
+                val languages = listOf(AppLanguage.UZ to "Oʻzbekcha", AppLanguage.RU to "Русский", AppLanguage.EN to "English")
                 Segmented(
-                    listOf(stringResource(R.string.lang_system), "English", "Русский", "Oʻzbekcha"),
-                    settings.language.ordinal,
-                ) { onLanguage(AppLanguage.entries[it]) }
+                    languages.map { it.second },
+                    languages.indexOfFirst { it.first == settings.language },
+                ) { onLanguage(languages[it].first) }
             }
             Spacer(Modifier.height(12.dp))
             GlassCard(title = stringResource(R.string.appearance)) {
+                val themes = listOf(ThemeMode.LIGHT to stringResource(R.string.theme_light), ThemeMode.DARK to stringResource(R.string.theme_dark))
                 Segmented(
-                    listOf(stringResource(R.string.theme_auto), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
-                    settings.theme.ordinal,
-                ) { onTheme(ThemeMode.entries[it]) }
+                    themes.map { it.second },
+                    themes.indexOfFirst { it.first == settings.theme },
+                ) { onTheme(themes[it].first) }
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -213,7 +215,7 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
                     .padding(vertical = 8.dp, horizontal = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, color = g.text, fontSize = 13.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                Text(label, color = g.text, fontSize = 13.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
             }
         }
     }
