@@ -69,6 +69,8 @@
     <string name="h_ago">%1$d ч назад</string>
     <string name="d_ago">%1$d дн назад</string>
     <string name="notice_permission">Разрешите доступ к геопозиции, чтобы видеть погоду там, где вы находитесь.</string>
+    <string name="notice_location_off">Геолокация на телефоне выключена. Включите её, чтобы видеть погоду там, где вы находитесь.</string>
+    <string name="turn_on">Включить</string>
     <string name="allow">Разрешить</string>
     <string name="notice_outside">Для вашего региона прогноз пока недоступен. Показан Ташкент — выберите город в списке.</string>
     <string name="notice_unavailable">Не удалось определить местоположение. Показано последнее известное место.</string>

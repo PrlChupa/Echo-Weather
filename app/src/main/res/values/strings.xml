@@ -69,6 +69,8 @@
     <string name="h_ago">%1$d h ago</string>
     <string name="d_ago">%1$d d ago</string>
     <string name="notice_permission">Allow location access to see the weather where you are.</string>
+    <string name="notice_location_off">Location is turned off on your phone. Turn it on to see the weather where you are.</string>
+    <string name="turn_on">Turn on</string>
     <string name="allow">Allow</string>
     <string name="notice_outside">The forecast isn’t available for your region yet. Showing Tashkent — pick a city from the list.</string>
     <string name="notice_unavailable">Couldn’t determine your location. Showing the last known place.</string>

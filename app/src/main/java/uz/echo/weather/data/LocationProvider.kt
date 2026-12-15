@@ -7,6 +7,9 @@ import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
 import android.location.Location
+import android.location.LocationManager
+import android.os.CancellationSignal
+import androidx.core.location.LocationManagerCompat
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
@@ -25,14 +28,20 @@ sealed interface LocationResult {
     /** The user is outside the supported region; [fallback] is used instead. */
     data class OutsideRegion(val fallback: Place) : LocationResult
     data object NoPermission : LocationResult
+    /** Location is switched off in the phone's settings. */
+    data object LocationOff : LocationResult
     data object Unavailable : LocationResult
 }
 
 /**
- * Battery-friendly location:
- *  - reuses the last fix from the fused provider when it is fresh (no radio wake-up at all);
- *  - otherwise asks for a single fix with BALANCED_POWER priority (Wi-Fi/cell, GPS only if needed);
- *  - never subscribes to continuous updates.
+ * Battery-friendly but dependable location. Sources are tried in order, stopping at the first fix:
+ *  1. a fresh cached fix (fused provider, then the platform's providers) — no radio wake-up;
+ *  2. (foreground only) one fused fix at BALANCED_POWER (Wi-Fi/cell), then one at HIGH_ACCURACY (GPS),
+ *     which matters outside cities where Wi-Fi/cell positioning is weak;
+ *  3. (foreground only) one fix from the platform LocationManager, for phones where Google Play
+ *     services location is missing or broken;
+ *  4. the newest cached fix of any age — still far better than a default city.
+ * Never subscribes to continuous updates.
  */
 class LocationProvider(private val context: Context) {
     private val client by lazy { LocationServices.getFusedLocationProviderClient(context) }
@@ -42,26 +51,68 @@ class LocationProvider(private val context: Context) {
 
     private fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
 
-    /** @param allowFreshFix false in background work: only the cached last fix is used. */
-    @SuppressLint("MissingPermission")
+    private val manager by lazy { context.getSystemService(Context.LOCATION_SERVICE) as LocationManager }
+
+    /** @param allowFreshFix false in background work: only cached fixes are used. */
     suspend fun locate(allowFreshFix: Boolean, locale: Locale): LocationResult {
         if (!hasPermission()) return LocationResult.NoPermission
-        val location: Location = try {
-            val last = client.lastLocation.await()
-            val fresh = last != null && System.currentTimeMillis() - last.time < MAX_LAST_FIX_AGE_MS
-            when {
-                fresh -> last
-                allowFreshFix -> withTimeoutOrNull(15_000) {
-                    val cts = CancellationTokenSource()
-                    client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cts.token).await()
-                } ?: last
-                else -> last
-            }
-        } catch (e: Exception) {
-            null
+        if (!LocationManagerCompat.isLocationEnabled(manager)) return LocationResult.LocationOff
+
+        val cached = listOfNotNull(fusedLast(), platformLast()).maxByOrNull { it.time }
+        val location = when {
+            cached != null && cached.isFresh() -> cached
+            !allowFreshFix -> cached
+            else -> fusedCurrent(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                ?: fusedCurrent(Priority.PRIORITY_HIGH_ACCURACY)
+                ?: platformCurrent()
+                ?: cached
         } ?: return LocationResult.Unavailable
 
         return resolve(location.latitude, location.longitude, locale)
+    }
+
+    private fun Location.isFresh() = System.currentTimeMillis() - time < MAX_LAST_FIX_AGE_MS
+
+    @SuppressLint("MissingPermission")
+    private suspend fun fusedLast(): Location? = try {
+        withTimeoutOrNull(3_000) { client.lastLocation.await() }
+    } catch (e: Exception) {
+        null // e.g. Google Play services missing or outdated
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun fusedCurrent(priority: Int): Location? = try {
+        withTimeoutOrNull(10_000) {
+            client.getCurrentLocation(priority, CancellationTokenSource().token).await()
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun platformLast(): Location? = try {
+        manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time }
+    } catch (e: Exception) {
+        null
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun platformCurrent(): Location? {
+        val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) } ?: return null
+        return try {
+            withTimeoutOrNull(10_000) {
+                suspendCancellableCoroutine { cont ->
+                    val signal = CancellationSignal()
+                    cont.invokeOnCancellation { signal.cancel() }
+                    LocationManagerCompat.getCurrentLocation(
+                        manager, provider, signal, ContextCompat.getMainExecutor(context),
+                    ) { loc -> if (cont.isActive) cont.resume(loc) }
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private suspend fun resolve(lat: Double, lon: Double, locale: Locale): LocationResult {

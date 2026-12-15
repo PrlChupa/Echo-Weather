@@ -80,6 +80,7 @@ fun WeatherScreen(
     onRefresh: () -> Unit,
     onSelectCity: (String?) -> Unit,
     onRequestPermission: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
     settingsSheet: @Composable (onDismiss: () -> Unit) -> Unit,
 ) {
     val g = LocalGlass.current
@@ -110,7 +111,7 @@ fun WeatherScreen(
                 ) {
                     item(key = "header") { Header(data, listState, state.settings.animations) }
                     if (state.notice != LocationNotice.NONE || state.error != null) {
-                        item(key = "notice") { NoticeCard(state, onRequestPermission, Modifier.appear("notice", 0, played)) }
+                        item(key = "notice") { NoticeCard(state, onRequestPermission, onOpenLocationSettings, Modifier.appear("notice", 0, played)) }
                     }
                     item(key = "hourly") { HourlyCard(data, Modifier.appear("hourly", 1, played)) }
                     item(key = "daily") { DailyCard(data, { openDay = it }, Modifier.appear("daily", 2, played)) }
@@ -258,11 +259,12 @@ private fun CompactBar(data: WeatherData, listState: LazyListState) {
 }
 
 @Composable
-private fun NoticeCard(state: UiState, onRequestPermission: () -> Unit, modifier: Modifier) {
+private fun NoticeCard(state: UiState, onRequestPermission: () -> Unit, onOpenLocationSettings: () -> Unit, modifier: Modifier) {
     val g = LocalGlass.current
     val (text, action) = when {
         state.error != null -> stringResource(state.error) to null
         state.notice == LocationNotice.NO_PERMISSION -> stringResource(R.string.notice_permission) to stringResource(R.string.allow)
+        state.notice == LocationNotice.LOCATION_OFF -> stringResource(R.string.notice_location_off) to stringResource(R.string.turn_on)
         state.notice == LocationNotice.OUTSIDE_REGION -> stringResource(R.string.notice_outside) to null
         else -> stringResource(R.string.notice_unavailable) to stringResource(R.string.retry)
     }
@@ -272,7 +274,9 @@ private fun NoticeCard(state: UiState, onRequestPermission: () -> Unit, modifier
             Spacer(Modifier.height(10.dp))
             Text(
                 action, color = g.rain, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.pressable(onRequestPermission).padding(vertical = 4.dp),
+                modifier = Modifier
+                    .pressable(if (state.notice == LocationNotice.LOCATION_OFF && state.error == null) onOpenLocationSettings else onRequestPermission)
+                    .padding(vertical = 4.dp),
             )
         }
     }
