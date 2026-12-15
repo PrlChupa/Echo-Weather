@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#0C1530</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#B3C0D6</color>
+    <color name="widget_rain">#7CC0FF</color>
+</resources>
